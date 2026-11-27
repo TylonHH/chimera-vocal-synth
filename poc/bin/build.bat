@@ -1,0 +1,4 @@
+@echo off
+REM Builds the engine: the CLI (Linux, for renders) and the browser's wasm, then copies the wasm
+REM into src/wasm/. Needs Docker. Usage: poc\bin\build.bat
+docker run --rm -v F:/_CODEX/_chimera-vocal-synth:/w -w /w -v chimera-target:/target -v chimera-rustup:/usr/local/rustup -v chimera-cargo:/usr/local/cargo -e CARGO_TARGET_DIR=/target -e PATH=/usr/local/cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin rust:1-bookworm bash -c "rustup target add wasm32-unknown-unknown >/dev/null 2>&1; cargo build -p chimera-wasm --release --target wasm32-unknown-unknown 2>&1 | grep -E '^(error|warning: unused)' -A8 | head -40; cp /target/wasm32-unknown-unknown/release/chimera_wasm.wasm /w/src/wasm/chimera.wasm && cargo build --release -p chimera-cli 2>&1 | grep -E '^(error|warning: unused)' -A8 | head -40; echo BUILD_DONE"

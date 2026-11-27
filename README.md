@@ -29,16 +29,16 @@ for tests and the `chimera` CLI.
 
 - **Play**: drag the tongue, lips and jaw in a live cutaway of the head; vowel pad, encoders,
   computer keyboard and Web MIDI.
-- **Speak**: English text (CMUdict with a letter-to-sound fallback), Turkish text (EN/TR) or
-  IPA, turned into gestures and prosody, with the gestural score and a consonant chart on screen.
-  In IPA mode a notice under the box lists the symbols and marks the voice doesn't say
-  (`chimera render speech` prints the same as warnings).
+- **Speak**: English text (CMUdict with a letter-to-sound fallback), Turkish or German text
+  (EN/DE/TR) or IPA, turned into gestures and prosody, with the gestural score and a consonant
+  chart on screen. In IPA mode a notice under the box lists the symbols and marks the voice
+  doesn't say (`chimera render speech` prints the same as warnings).
 - **Sing**: type words and the **Sing** button sings them to a tune picked by its mood, each line
   fitted to a phrase of it (Tempo and Key on the Voice screen); **Record video** sings it again into a
   9:16 clip to share. The keys sing the same words a syllable at a time, legato or not, onto a
-  pitch roll; consonants land before the beat. Lyrics can be English, Turkish (chosen with EN/TR:
-  Latin script can't tell them apart), Korean (Hangul: one block per note, with Korean sound
-  rules), Japanese (kana, one mora per note) or Russian; each language is a front end
+  pitch roll; consonants land before the beat. Lyrics can be English, Turkish or German (chosen
+  with EN/DE/TR: Latin script can't tell them apart), Korean (Hangul: one block per note, with
+  Korean sound rules), Japanese (kana, one mora per note) or Russian; each language is a front end
   ([docs/language-front-ends.md](docs/language-front-ends.md)).
 - **Beatbox**: pads and a step sequencer, every drum an articulatory gesture.
 - **Bestiary**: songbird (two-voice syrinx), seal, alligator and elephant.

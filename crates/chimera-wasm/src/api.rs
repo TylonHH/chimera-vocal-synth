@@ -139,6 +139,8 @@ fn dispatch(st: &mut State, req: &Value) -> Res {
         "lyricsToSyllables" => to_json(&lyrics_in(&arg::<String>(req, "text")?, &st.g2p, &st.mandarin, arg::<Option<Lang>>(req, "lang")?.unwrap_or_default())),
         // Turkish needs no dictionary: its spelling rules are the G2P
         "trPhrases" => to_json(&turkish::to_phrases(&arg::<String>(req, "text")?)),
+        // German too: its spelling rules are the G2P
+        "dePhrases" => to_json(&chimera::phonetics::german::to_phrases(&arg::<String>(req, "text")?)),
         // ---------------------------------------------------------------- creatures
         "creaturePreview" => {
             let id: String = arg(req, "id")?;

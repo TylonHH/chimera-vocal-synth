@@ -1,0 +1,13 @@
+{
+  "title": "Alle meine Entchen",
+  "bpm": 100,
+  "lang": "de",
+  "lyrics": "Alle meine Entchen schwimmen auf dem See, schwimmen auf dem See. Köpfchen in das Wasser, Schwänzchen in die Höh.",
+  "notes": [
+    [60, 1], [62, 1], [64, 1], [65, 1], [67, 1], [67, 2],
+    [69, 1], [69, 1], [69, 1], [69, 1], [67, 2],
+    [69, 1], [69, 1], [69, 1], [69, 1], [67, 2],
+    [65, 1], [65, 1], [65, 1], [65, 1], [64, 1], [64, 2],
+    [62, 1], [62, 1], [62, 1], [62, 1], [60, 3]
+  ]
+}

@@ -27,6 +27,7 @@ Korean and Mandarin need (`ɕ ʑ tɕ dʑ tʂ dʐ ɥ`, step 3), aspiration as the
 | Script | Front end | Needs | Where |
 |---|---|---|---|
 | Latin | English | CMUdict (letter-to-sound until it loads) | `phonetics/english.rs`, `syllables.rs` |
+| Latin, when chosen | German | nothing: spelling rules, stress by rule ([german](#german), below) | `phonetics/german.rs` |
 | Hangul | Korean | nothing: a block's letters are its sounds | `phonetics/korean.rs` |
 | Cyrillic | Russian | nothing: spelling rules, stress marked with an acute ([russian.md](russian.md)) | `phonetics/russian.rs` |
 | Kana | Japanese | nothing: kana are their sounds; no kanji ([Japanese](#japanese), below) | `phonetics/japanese.rs` |
@@ -39,8 +40,8 @@ in, so a line can mix them (`我爱你 hello 빵야 nǐhǎo`). It also handles w
 shares: melisma marks (`-`, `~`), phrase punctuation (ASCII and full-width `，。！？`) and word ends.
 
 Script can't tell Latin-script languages apart, so the player chooses which front end reads Latin
-script: English unless Turkish is chosen (`Lang` in `syllables.rs`; EN/TR in Speak and Sing).
-Toned pinyin and the other scripts are routed as before whichever is chosen.
+script: English unless Turkish or German is chosen (`Lang` in `syllables.rs`; EN/DE/TR in Speak and
+Sing). Toned pinyin and the other scripts are routed as before whichever is chosen.
 
 Pinyin and English share the Latin alphabet, so a front end may **decline** a word it scanned
 (`FrontEnd::claims`). The others then read that word as they would without it, and the one that
@@ -48,8 +49,37 @@ declined can't claim a piece of it: `café` stays English's "caf" rather than "c
 "é". Characters no front end claims are skipped, as on main: `Zürich` sings "Z rich". Nothing after
 them is lost.
 
-`chimera syllables "<lyrics>" [en|tr]` prints what the front ends read, one JSON syllable per sung
-note: the quickest way to check a front end.
+`chimera syllables "<lyrics>" [en|tr|de]` prints what the front ends read, one JSON syllable per
+sung note: the quickest way to check a front end.
+
+## German
+
+German spelling is nearly phonemic, so `phonetics/german.rs` reads it by rule, with no dictionary:
+`chimera syllables "Alle meine Entchen" de`, or EN/DE/TR in Sing and Speak. What the rules say:
+
+- **ch** is [ç] after a front vowel (ich, echt, Milch, euch) and [x] after a back one (ach, Buch,
+  auch), and always [ç] in the diminutive -chen (Entchen, Mädchen).
+- **s** is [ʃ] at a syllable's start before p or t (Stern, Sprache), [z] at its start before a vowel
+  (See, lesen), [s] in a coda and in ss/ß (was, Wasser, Straße).
+- **r** is [ʁ] at a syllable's start (rot, Ehre) and before a consonant (hart, Stern); a word-final
+  one is dropped and the vowel is sung long (mir [miː], für [fyː]). A final unstressed -er is a
+  syllable of its own, [ɐ] (Wasser [ˈvas.ɐ], Kinder [ˈkɪn.dɐ]).
+- a coda devoices b d g v (Auslautverhärtung: Tag [taːk], gibt [giːpt], brav [bʁaːf]).
+- **v** is [f] (Vater, viel), **w** [v], **z** [ts], **qu** [kv], **pf** [pf], **ng** [ŋ],
+  **nk** [ŋk], **chs** [ks].
+- a **doubled consonant** marks a short vowel and closes the syllable (Stim-me, Was-ser); an **open
+  syllable** makes its vowel long and tense (Va-ter, Ta-ge, Bü-cher, da).
+- **ü** is sung [y] (the inventory has no [ʏ]: the same vowel, nearer close), **ö** [œ] short and
+  [ø] long, **ä** [ɛ].
+- a word that begins with a vowel gets a **glottal stop** (Knacklaut: [ˈʔaʊs]).
+- **stress** is the stem's first syllable, past an unstressed prefix (be- ge- ver- er- zer- ent-),
+  and on a loan's suffix (-ei -ie -ion -tät -ieren -ist).
+
+Approximate, and said so: **eu/äu is sung [ɔɪ]** (German's [ɔʏ] is not a diphthong the planner
+knows), a vowel's length is decided by spelling, so a monosyllable with one final consonant (Tag,
+Weg) is sung short, loanwords are read as German words would be ("Vase" [ˈfaːzə]), and the stress
+rule has a small list of words in ge- and be- whose first syllable is the stem (gehen, besser).
+A native speaker has not checked the result yet: the rules follow Duden's, the ear is still wanted.
 
 ## Korean
 

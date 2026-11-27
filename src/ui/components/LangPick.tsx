@@ -3,6 +3,7 @@ import { Chip } from "./Screen.tsx";
 
 const LANGS: { value: Lang; label: string; name: string }[] = [
   { value: "en", label: "EN", name: "English" },
+  { value: "de", label: "DE", name: "German" },
   { value: "tr", label: "TR", name: "Turkish" },
 ];
 

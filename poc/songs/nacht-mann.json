@@ -1,0 +1,13 @@
+{
+  "title": "Aus Luft gebaut (Männerstimme, Kanon)",
+  "bpm": 92,
+  "t0": 5.5,
+  "lang": "de",
+  "lyrics": "Aus Luft gebaut, aus nichts als Klang, singt eine Stimme Nacht für Nacht. Kein Atem, der sie halten kann, und doch klingt sie wie ein Mensch.",
+  "notes": [
+    [50, 1], [53, 1], [57, 1], [57, 2], [55, 1], [53, 1], [52, 1], [50, 2],
+    [57, 1], [57, 1], [58, 1], [57, 2], [55, 1], [53, 1], [52, 1], [50, 2],
+    [53, 1], [53, 1], [55, 1], [57, 2], [57, 1], [55, 1], [53, 1], [52, 2],
+    [50, 1], [52, 1], [53, 1], [55, 2], [53, 1], [52, 1], [50, 3]
+  ]
+}
