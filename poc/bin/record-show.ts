@@ -18,16 +18,46 @@ if (!id) {
   process.exit(1);
 }
 const out = process.argv[3] ?? `poc/out/${id}-9x16.mp4`;
-const base = process.argv[4] ?? "http://127.0.0.1:5317";
-const url = `${base}/?show=${id}`;
+let base = process.argv[4] ?? "http://127.0.0.1:5317";
+const urlOf = (b: string) => `${b}/?show=${id}`;
 const W = 1080;
 const H = 1920;
 
+/** whether a server has this show (Vite reads public/ when it starts, so a fresh one needs a restart) */
+async function servesShow(b: string): Promise<boolean> {
+  try {
+    const r = await fetch(`${b}/shows/${id}/show.json`);
+    return (r.headers.get("content-type") ?? "").includes("json");
+  } catch {
+    return false;
+  }
+}
+
+// a show made while the dev server runs isn't in its public/ listing yet: start a server of our own
+// for the capture (same app, same files), so one command works end to end
+let own: ReturnType<typeof Bun.spawn> | null = null;
+if (!(await servesShow(base))) {
+  const port = 5390;
+  base = `http://127.0.0.1:${port}`;
+  own = Bun.spawn(["bun", "x", "vite", "--port", String(port), "--host", "127.0.0.1"], { stdout: "ignore", stderr: "ignore" });
+  for (let i = 0; i < 60 && !(await servesShow(base)); i++) await new Promise((r) => setTimeout(r, 500));
+  if (!(await servesShow(base))) {
+    own.kill();
+    throw new Error(`no server served ${id}/show.json (tried ${base}); is the app built?`);
+  }
+  console.log(`started a dev server on ${base} for the capture`);
+}
+const url = urlOf(base);
 const framesDir = "poc/out/frames";
 rmSync(framesDir, { recursive: true, force: true });
 mkdirSync(framesDir, { recursive: true });
 
-const show = (await (await fetch(`${base}/shows/${id}/show.json`)).json()) as { audio: string };
+// Vite reads public/ when it starts: a show made while it runs needs a restart of the dev server
+const res = await fetch(`${base}/shows/${id}/show.json`);
+if (!res.headers.get("content-type")?.includes("json")) {
+  throw new Error(`${base}/shows/${id}/show.json: the dev server answered with the page, not the show — restart \`bun x vite\` after making a show`);
+}
+const show = (await res.json()) as { audio: string };
 const mixPath = join("public", "shows", id, show.audio);
 
 const browser = await chromium.launch({
@@ -68,6 +98,7 @@ await page.waitForTimeout(duration * 1000 + 1200);
 recording = false;
 await cdp.send("Page.stopScreencast");
 await browser.close();
+own?.kill();
 const kept = frames.filter((f) => f.t >= clicked);
 const t0 = kept[0]?.t ?? clicked;
 for (const f of kept) f.t -= t0;

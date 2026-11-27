@@ -1,13 +1,602 @@
 {
   "title": "Alle meine Entchen",
-  "bpm": 100,
+  "bpm": 104,
   "lang": "de",
-  "lyrics": "Alle meine Entchen schwimmen auf dem See, schwimmen auf dem See. Köpfchen in das Wasser, Schwänzchen in die Höh.",
+  "lyrics": "Alle meine Entchen schwimmen auf dem See, schwimmen auf dem See, Köpfchen in das Wasser, Schwänzchen in die Höh.",
   "notes": [
-    [60, 1], [62, 1], [64, 1], [65, 1], [67, 1], [67, 2],
-    [69, 1], [69, 1], [69, 1], [69, 1], [67, 2],
-    [69, 1], [69, 1], [69, 1], [69, 1], [67, 2],
-    [65, 1], [65, 1], [65, 1], [65, 1], [64, 1], [64, 2],
-    [62, 1], [62, 1], [62, 1], [62, 1], [60, 3]
+    [
+      60,
+      0.5
+    ],
+    [
+      62,
+      0.5
+    ],
+    [
+      64,
+      0.5
+    ],
+    [
+      65,
+      0.5
+    ],
+    [
+      67,
+      1
+    ],
+    [
+      67,
+      1
+    ],
+    [
+      69,
+      0.5
+    ],
+    [
+      69,
+      0.5
+    ],
+    [
+      69,
+      0.5
+    ],
+    [
+      69,
+      0.5
+    ],
+    [
+      67,
+      2
+    ],
+    [
+      69,
+      0.5
+    ],
+    [
+      69,
+      0.5
+    ],
+    [
+      69,
+      0.5
+    ],
+    [
+      69,
+      0.5
+    ],
+    [
+      67,
+      2
+    ],
+    [
+      65,
+      0.5
+    ],
+    [
+      65,
+      0.5
+    ],
+    [
+      65,
+      0.5
+    ],
+    [
+      65,
+      0.5
+    ],
+    [
+      64,
+      1
+    ],
+    [
+      64,
+      1
+    ],
+    [
+      62,
+      0.5
+    ],
+    [
+      62,
+      0.5
+    ],
+    [
+      62,
+      0.5
+    ],
+    [
+      62,
+      0.5
+    ],
+    [
+      60,
+      2
+    ]
+  ],
+  "syllables": [
+    {
+      "text": "Al",
+      "onset": [
+        {
+          "ipa": "ʔ"
+        }
+      ],
+      "nucleus": {
+        "ipa": "a",
+        "stress": 1
+      },
+      "coda": [
+        {
+          "ipa": "l"
+        }
+      ],
+      "wordEnd": false,
+      "phraseEnd": false
+    },
+    {
+      "text": "le",
+      "onset": [],
+      "nucleus": {
+        "ipa": "ə",
+        "stress": 0
+      },
+      "coda": [],
+      "wordEnd": true,
+      "phraseEnd": false
+    },
+    {
+      "text": "mei",
+      "onset": [
+        {
+          "ipa": "m"
+        }
+      ],
+      "nucleus": {
+        "ipa": "aɪ",
+        "stress": 1
+      },
+      "coda": [],
+      "wordEnd": false,
+      "phraseEnd": false
+    },
+    {
+      "text": "ne",
+      "onset": [
+        {
+          "ipa": "n"
+        }
+      ],
+      "nucleus": {
+        "ipa": "ə",
+        "stress": 0
+      },
+      "coda": [],
+      "wordEnd": true,
+      "phraseEnd": false
+    },
+    {
+      "text": "Ent",
+      "onset": [
+        {
+          "ipa": "ʔ"
+        }
+      ],
+      "nucleus": {
+        "ipa": "ɛ",
+        "stress": 1
+      },
+      "coda": [
+        {
+          "ipa": "n"
+        },
+        {
+          "ipa": "t"
+        }
+      ],
+      "wordEnd": false,
+      "phraseEnd": false
+    },
+    {
+      "text": "chen",
+      "onset": [
+        {
+          "ipa": "ç"
+        }
+      ],
+      "nucleus": {
+        "ipa": "ə",
+        "stress": 0
+      },
+      "coda": [
+        {
+          "ipa": "n"
+        }
+      ],
+      "wordEnd": true,
+      "phraseEnd": false
+    },
+    {
+      "text": "schwim",
+      "onset": [
+        {
+          "ipa": "ʃ"
+        },
+        {
+          "ipa": "v"
+        }
+      ],
+      "nucleus": {
+        "ipa": "ɪ",
+        "stress": 1
+      },
+      "coda": [
+        {
+          "ipa": "m"
+        }
+      ],
+      "wordEnd": false,
+      "phraseEnd": false
+    },
+    {
+      "text": "men",
+      "onset": [],
+      "nucleus": {
+        "ipa": "ə",
+        "stress": 0
+      },
+      "coda": [
+        {
+          "ipa": "n"
+        }
+      ],
+      "wordEnd": true,
+      "phraseEnd": false
+    },
+    {
+      "text": "auf",
+      "onset": [
+        {
+          "ipa": "ʔ"
+        }
+      ],
+      "nucleus": {
+        "ipa": "aʊ",
+        "stress": 1
+      },
+      "coda": [
+        {
+          "ipa": "f"
+        }
+      ],
+      "wordEnd": true,
+      "phraseEnd": false
+    },
+    {
+      "text": "dem",
+      "onset": [
+        {
+          "ipa": "d"
+        }
+      ],
+      "nucleus": {
+        "ipa": "ɛ",
+        "stress": 1
+      },
+      "coda": [
+        {
+          "ipa": "m"
+        }
+      ],
+      "wordEnd": true,
+      "phraseEnd": false
+    },
+    {
+      "text": "See",
+      "onset": [
+        {
+          "ipa": "z"
+        }
+      ],
+      "nucleus": {
+        "ipa": "e",
+        "stress": 1,
+        "length": 1.6
+      },
+      "coda": [],
+      "wordEnd": true,
+      "phraseEnd": true
+    },
+    {
+      "text": "schwim",
+      "onset": [
+        {
+          "ipa": "ʃ"
+        },
+        {
+          "ipa": "v"
+        }
+      ],
+      "nucleus": {
+        "ipa": "ɪ",
+        "stress": 1
+      },
+      "coda": [
+        {
+          "ipa": "m"
+        }
+      ],
+      "wordEnd": false,
+      "phraseEnd": false
+    },
+    {
+      "text": "men",
+      "onset": [],
+      "nucleus": {
+        "ipa": "ə",
+        "stress": 0
+      },
+      "coda": [
+        {
+          "ipa": "n"
+        }
+      ],
+      "wordEnd": true,
+      "phraseEnd": false
+    },
+    {
+      "text": "auf",
+      "onset": [
+        {
+          "ipa": "ʔ"
+        }
+      ],
+      "nucleus": {
+        "ipa": "aʊ",
+        "stress": 1
+      },
+      "coda": [
+        {
+          "ipa": "f"
+        }
+      ],
+      "wordEnd": true,
+      "phraseEnd": false
+    },
+    {
+      "text": "dem",
+      "onset": [
+        {
+          "ipa": "d"
+        }
+      ],
+      "nucleus": {
+        "ipa": "ɛ",
+        "stress": 1
+      },
+      "coda": [
+        {
+          "ipa": "m"
+        }
+      ],
+      "wordEnd": true,
+      "phraseEnd": false
+    },
+    {
+      "text": "See",
+      "onset": [
+        {
+          "ipa": "z"
+        }
+      ],
+      "nucleus": {
+        "ipa": "e",
+        "stress": 1,
+        "length": 1.6
+      },
+      "coda": [],
+      "wordEnd": true,
+      "phraseEnd": true
+    },
+    {
+      "text": "Köpf",
+      "onset": [
+        {
+          "ipa": "k"
+        }
+      ],
+      "nucleus": {
+        "ipa": "œ",
+        "stress": 1
+      },
+      "coda": [
+        {
+          "ipa": "pf"
+        }
+      ],
+      "wordEnd": false,
+      "phraseEnd": false
+    },
+    {
+      "text": "chen",
+      "onset": [
+        {
+          "ipa": "ç"
+        }
+      ],
+      "nucleus": {
+        "ipa": "ə",
+        "stress": 0
+      },
+      "coda": [
+        {
+          "ipa": "n"
+        }
+      ],
+      "wordEnd": true,
+      "phraseEnd": false
+    },
+    {
+      "text": "in",
+      "onset": [
+        {
+          "ipa": "ʔ"
+        }
+      ],
+      "nucleus": {
+        "ipa": "ɪ",
+        "stress": 1
+      },
+      "coda": [
+        {
+          "ipa": "n"
+        }
+      ],
+      "wordEnd": true,
+      "phraseEnd": false
+    },
+    {
+      "text": "das",
+      "onset": [
+        {
+          "ipa": "d"
+        }
+      ],
+      "nucleus": {
+        "ipa": "a",
+        "stress": 1
+      },
+      "coda": [
+        {
+          "ipa": "s"
+        }
+      ],
+      "wordEnd": true,
+      "phraseEnd": false
+    },
+    {
+      "text": "Was",
+      "onset": [
+        {
+          "ipa": "v"
+        }
+      ],
+      "nucleus": {
+        "ipa": "a",
+        "stress": 1
+      },
+      "coda": [
+        {
+          "ipa": "s"
+        }
+      ],
+      "wordEnd": false,
+      "phraseEnd": false
+    },
+    {
+      "text": "ser",
+      "onset": [],
+      "nucleus": {
+        "ipa": "ɐ",
+        "stress": 0
+      },
+      "coda": [],
+      "wordEnd": true,
+      "phraseEnd": true
+    },
+    {
+      "text": "Schwänz",
+      "onset": [
+        {
+          "ipa": "ʃ"
+        },
+        {
+          "ipa": "v"
+        }
+      ],
+      "nucleus": {
+        "ipa": "ɛ",
+        "stress": 1
+      },
+      "coda": [
+        {
+          "ipa": "n"
+        },
+        {
+          "ipa": "ts"
+        }
+      ],
+      "wordEnd": false,
+      "phraseEnd": false
+    },
+    {
+      "text": "chen",
+      "onset": [
+        {
+          "ipa": "ç"
+        }
+      ],
+      "nucleus": {
+        "ipa": "ə",
+        "stress": 0
+      },
+      "coda": [
+        {
+          "ipa": "n"
+        }
+      ],
+      "wordEnd": true,
+      "phraseEnd": false
+    },
+    {
+      "text": "in",
+      "onset": [
+        {
+          "ipa": "ʔ"
+        }
+      ],
+      "nucleus": {
+        "ipa": "ɪ",
+        "stress": 1
+      },
+      "coda": [
+        {
+          "ipa": "n"
+        }
+      ],
+      "wordEnd": true,
+      "phraseEnd": false
+    },
+    {
+      "text": "die",
+      "onset": [
+        {
+          "ipa": "d"
+        }
+      ],
+      "nucleus": {
+        "ipa": "i",
+        "stress": 1,
+        "length": 1.6
+      },
+      "coda": [],
+      "wordEnd": true,
+      "phraseEnd": false
+    },
+    {
+      "text": "Hö",
+      "onset": [
+        {
+          "ipa": "h"
+        }
+      ],
+      "nucleus": {
+        "ipa": "ø",
+        "stress": 1,
+        "length": 1.6
+      },
+      "coda": [],
+      "wordEnd": true,
+      "phraseEnd": true
+    }
   ]
 }

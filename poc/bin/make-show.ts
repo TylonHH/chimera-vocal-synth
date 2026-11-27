@@ -52,7 +52,8 @@ for (const v of voiceArgs) {
 }
 
 // the mix: the renders summed at sample 0, each a little down so two voices don't clip
-const filter = wavs.map((_, i) => `[${i}:a]volume=0.55[a${i}]`).join(";") + ";" + wavs.map((_, i) => `[a${i}]`).join("") + `amix=inputs=${wavs.length}:normalize=0:duration=longest[out]`;
+const gain = wavs.length > 1 ? 0.55 : 1.0;
+const filter = wavs.map((_, i) => `[${i}:a]volume=${gain}[a${i}]`).join(";") + ";" + wavs.map((_, i) => `[a${i}]`).join("") + `amix=inputs=${wavs.length}:normalize=0:duration=longest[out]`;
 execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...wavs.flatMap((w) => ["-i", w]), "-filter_complex", filter, "-map", "[out]", "-ar", "48000", "-ac", "1", join(dir, "mix.wav")]);
 
 const bpm = (await Bun.file(voiceArgs[0].split(":")[1]).json()).bpm;

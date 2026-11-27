@@ -279,7 +279,7 @@ fn tokenize(w: &[char]) -> Vec<Tok> {
         // a doubled consonant letter is one sound ("ss", "tt", "mm"); a doubled vowel is long
         let doubled = is_letter(c) && n1 == Some(c) && !matches!(ph, Ph::Vowel(_)) && !matches!(ph, Ph::Fixed(p) if VOWEL_SOUNDS.contains(&p));
         out.push(Tok {
-            letters: i..i + len,
+            letters: i..i + if doubled { 2 } else { len },
             ph,
             long,
             doubled,
@@ -441,8 +441,18 @@ fn read_word(typed: &str) -> Vec<Syllable> {
         if matches!(nuc.ph, Ph::Vowel(_)) && base != "ə" && base != "ɐ" && s.coda.is_empty() && !long {
             syl.nucleus.length = Some(LONG);
         }
-        let a = s.onset.first().map(|&i| toks[i].letters.start).unwrap_or(nuc.letters.start);
-        let b = s.coda.last().map(|&i| toks[i].letters.end).unwrap_or(nuc.letters.end);
+        // the letters this syllable is written with: a doubled consonant is one sound but two
+        // letters, so it closes the syllable before and opens the next ("Was-ser", "schwim-men")
+        let mut a = s.onset.first().map(|&i| toks[i].letters.start).unwrap_or(nuc.letters.start);
+        let mut b = s.coda.last().map(|&i| toks[i].letters.end).unwrap_or(nuc.letters.end);
+        if s.onset.first().is_some_and(|&i| toks[i].doubled) {
+            a += 1;
+        } else if s.onset.is_empty() && k > 0 && syls[k - 1].coda.last().is_some_and(|&i| toks[i].doubled) {
+            a = toks[syls[k - 1].coda[syls[k - 1].coda.len() - 1]].letters.start + 1;
+        }
+        if s.coda.last().is_some_and(|&i| toks[i].doubled) {
+            b -= 1;
+        }
         syl.text = shown.get(a..b).map(|l| l.iter().collect()).unwrap_or_else(|| shown[nuc.letters.clone()].iter().collect());
         out.push(syl);
     }

@@ -11,7 +11,7 @@ Schrift, zwei fertige Songs, ein Duett und die 9:16-Videos dazu.
 | Deutsch als Sprache im Router (`Lang::De`) | `crates/chimera/src/phonetics/syllables.rs` | neu |
 | EN/DE/TR-Umschalter, Sprechen auf Deutsch | `src/wasm/types.ts`, `src/ui/components/LangPick.tsx`, `src/ui/speech.ts` | neu |
 | `chimera syllables "…" de` | `crates/chimera-cli` | neu |
-| Zwei Songs + ein Duett | `poc/songs/`, `poc/bin/make-show.ts` | fertig gerendert |
+| Zwei Songs + ein Duett | `poc/songs/`, `poc/bin/song.ts` | fertig gerendert |
 | 9:16-Videos | `poc/out/*.mp4` | fertig |
 
 Die Engine selbst ist unverändert: alle deutschen Laute (ʁ ç x ts pf ʃ ʒ ŋ ʔ y ø œ ɐ ə ɪ ɛ ɔ ʊ)
@@ -39,21 +39,49 @@ bun x vite --port 5317
 
 ## Eigene Songs
 
-Ein Song ist eine JSON-Datei: `bpm`, `lang: "de"`, `lyrics`, und `notes` als `[midi, beats]`-Paare
-(`midi <= 0` = Pause, die die Phrase trennt). Eine Silbe pro klingender Note.
+**Eine Melodie tippt man nicht, man nimmt sie aus einer Notation.** Ein Song ist hier eine
+ABC-Datei (das Textformat, in dem Volkslied-Archive wie abcnotation.com ihre Tausende Tunes haben)
+plus die Silben in ihrer `w:`-Zeile:
 
-```json
-{
-  "bpm": 100,
-  "lang": "de",
-  "lyrics": "Alle meine Entchen schwimmen auf dem See",
-  "notes": [[60, 1], [62, 1], [64, 1], [65, 1], [67, 1], [67, 2]]
-}
+```
+X:1
+T:Alle meine Entchen
+M:2/4
+L:1/8
+Q:1/4=104
+K:C
+C D E F G2 G2 | A A A A G4 | A A A A G4 | F F F F E2 E2 | D D D D C4 |]
+w: Al-le mei-ne Ent-chen schwim-men auf dem See, schwim-men auf dem See, Köpf-chen in das Was-ser, Schwänz-chen in die Höh.
 ```
 
-Zeilenumbrüche, Kommas und Punkte setzen Atempausen. Ein Bindestrich trennt Silben von Hand
-(`Ent-chen`), `~` hält einen Vokal über die nächste Note (Melisma). Eine Melodie aus einer
-MusicXML-Datei macht `bun tools/musicxml-to-notes.ts score.mxl P1 --out p1.json`.
+Ein Befehl von der Datei zum 9:16-Video:
+
+```powershell
+bun poc\bin\song.ts poc\songs\alle-meine-entchen.abc both
+```
+
+Das macht: ABC → Melodie-JSON (`abc-to-notes.ts`: Tonhöhen, Notenwerte, Taktart, `Q:`-Tempo) →
+Offline-Render mit Telemetrie → Duett-Show → Abfilmung der Show-Seite. Einzelteile:
+
+```powershell
+bun poc\bin\abc-to-notes.ts tune.abc poc\songs\tune.json de --bpm 96
+poc\bin\chimera.bat render notes poc/songs/tune.json poc/out/tune male --tele public/shows/tune/male.tele
+bun poc\bin\make-show.ts tune "Titel" "Maennerstimme:poc/songs/tune.json:poc/out/tune.wav:public/shows/tune/male.tele"
+bun poc\bin\record-show.ts tune poc\out\tune-9x16.mp4
+```
+
+Von Hand geschriebene Melodien gehen weiter: `{"bpm", "lang": "de", "lyrics", "notes": [[midi, beats], …]}`
+(MIDI-Nummern, Beats als Viertel; `midi <= 0` ist eine Pause, die die Phrase trennt). `~` hält einen
+Vokal über die nächste Note. Eine MusicXML-Datei wandelt `bun tools/musicxml-to-notes.ts score.mxl P1 --out p1.json`.
+
+Zwei Dinge, die man wissen muss:
+
+- **Der Rhythmus kommt aus den Notenwerten.** Eine aus dem Gedächtnis getippte Melodie klingt falsch
+  („Alle meine Entchen" ist `C D E F` als **Achtel**, nicht als Viertel) – deshalb ABC statt Tippen.
+- Die **App** (Sing) singt getippte Wörter zu ihren *eingebauten* Tunes; eine eigene Melodie spielt
+  nur der CLI-/Show-Weg. Wer im Browser mit eigener Melodie singen will, nimmt `?show=<id>`.
+- Ein neues Show-Verzeichnis sieht der Dev-Server erst nach einem Neustart (Vite liest `public/`
+  beim Start). `record-show.ts` startet sich dafür selbst einen Server auf 5390.
 
 ## Videos
 
@@ -63,13 +91,14 @@ Zwei Wege, beide 9:16:
 # 1. die App nimmt selbst auf: Record video auf der Sing-Seite (720×1280, H.264 + AAC)
 bun poc\bin\record-sing.ts "Guten Abend, gut Nacht, von Englein bewacht" poc\out\guten-abend.mp4
 
-# 2. ein Duett als Video: das Show-Verzeichnis rendern, dann die Seite abfilmen
+# 2. ein Song oder Duett als Video: die Show-Seite abfilmen (1080×1920), Ton aus dem Render
 bun poc\bin\record-show.ts nacht poc\out\nacht-9x16.mp4
 ```
 
 `record-sing.ts` steuert die echte Seite (DE wählen, Text setzen, Record video drücken) und speichert
-den Clip, den die App anbietet. `record-show.ts` filmt `?show=<id>` mit Zeitstempeln pro Frame ab und
-legt die gerenderte Mischung darunter – Bild und Ton kommen aus derselben Aufnahme.
+den Clip, den die App anbietet – dort kommt die Melodie aus dem eingebauten Tune, nicht aus einer
+Datei. `record-show.ts` filmt `?show=<id>` mit Zeitstempeln pro Frame ab und legt die gerenderte
+Mischung darunter: Bild und Ton stammen aus demselben Render.
 
 ## Was gut klingt und was noch nicht
 

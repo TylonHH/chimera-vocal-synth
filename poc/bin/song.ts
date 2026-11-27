@@ -1,0 +1,60 @@
+/**
+ * A song from an ABC file to a 9:16 video, in one go.
+ *
+ *   bun poc/bin/song.ts poc/songs/tune.abc [male|female|both] [--bpm 104]
+ *
+ * ABC → melody file (`abc-to-notes.ts`, pitches and lengths from the file) → offline render with
+ * telemetry → duet show → capture of the show page. The words come from the file's `w:` line and
+ * are sung by the German front end.
+ */
+import { spawnSync } from "node:child_process";
+import { cpSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { basename, join } from "node:path";
+
+const args = process.argv.slice(2);
+const flag = (name: string) => {
+  const i = args.indexOf(`--${name}`);
+  if (i < 0) return undefined;
+  const v = args[i + 1];
+  args.splice(i, 2);
+  return v;
+};
+const bpm = flag("bpm");
+const [abc, voiceArg = "both"] = args;
+if (!abc) {
+  console.error("usage: bun poc/bin/song.ts <tune.abc> [male|female|both] [--bpm 104]");
+  process.exit(1);
+}
+const slug = basename(abc).replace(/\.abc$/i, "");
+const melody = `poc/songs/${slug}.json`;
+const voices = voiceArg === "both" ? ["male", "female"] : [voiceArg];
+// forward slashes: the CLI runs in a Linux container
+const showDir = `public/shows/${slug}`;
+mkdirSync(showDir, { recursive: true });
+
+const run = (cmd: string, argv: string[]) => {
+  const r = spawnSync(cmd, argv, { encoding: "utf8", shell: true });
+  const text = `${r.stdout ?? ""}${r.stderr ?? ""}`.trim();
+  if (r.status !== 0) throw new Error(`${cmd} failed:\n${text}`);
+  return text;
+};
+const chimera = (argv: string[]) => run("poc\\bin\\chimera.bat", argv);
+
+console.log(run("bun", ["poc\\bin\\abc-to-notes.ts", abc, melody, "de", ...(bpm ? ["--bpm", bpm] : [])]).split("\n")[0]);
+
+const bpmOf = (JSON.parse(readFileSync(melody, "utf8")) as { bpm: number }).bpm;
+const tele: string[] = [];
+for (const v of voices) {
+  const wav = `poc/out/${slug}-${v}.wav`;
+  const t = `${showDir}/${v}.tele`;
+  console.log(chimera(["render", "notes", melody, `poc/out/${slug}-${v}`, v, "--tele", t]));
+  tele.push(`${v === "male" ? "Maennerstimme" : "Frauenstimme"}:${melody}:${wav}:${t}`);
+}
+console.log(run("bun", ["poc\\bin\\make-show.ts", slug, slug, ...tele]).trim());
+
+// the page caches public/ at start: write the show, then the capture reads it from disk
+const out = `poc/out/${slug}-9x16.mp4`;
+console.log(run("bun", ["poc\\bin\\record-show.ts", slug, out]).split("\n").filter((l) => !l.includes("duration")).join("\n"));
+if (!existsSync(out)) throw new Error("no video was written");
+console.log(`\n${out}  (${voices.length} voice${voices.length > 1 ? "s" : ""}, ${bpmOf} bpm)`);
+if (existsSync(join(showDir, "mix.wav"))) cpSync(join(showDir, "mix.wav"), `poc/out/${slug}.wav`);

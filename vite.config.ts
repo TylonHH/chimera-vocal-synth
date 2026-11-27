@@ -5,6 +5,7 @@ export default defineConfig({
   plugins: [react()],
   worker: { format: "es" },
   build: { target: "es2022", sourcemap: true },
-  server: { host: "127.0.0.1", port: 5317, strictPort: true, allowedHosts: true },
+  // renders and clips land in out/: ffmpeg and the OS can hold them while they are written
+  server: { host: "127.0.0.1", port: 5317, strictPort: true, allowedHosts: true, watch: { ignored: ["**/out/**", "**/public/shows/**"] } },
   preview: { host: "127.0.0.1", port: 5318, strictPort: true, allowedHosts: true },
 });
