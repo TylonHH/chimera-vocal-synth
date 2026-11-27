@@ -22,8 +22,9 @@ const flag = (name: string) => {
 const bpm = flag("bpm");
 const chords = flag("chords", "C F C G");
 const drums = flag("drums", "basic");
-const music = args.includes("--music") || args.includes("--music=1");
-if (music) args.splice(args.indexOf("--music"), 1);
+const strudelPattern = flag("strudel");
+const music = args.includes("--music") || args.includes("--music=1") || Boolean(strudelPattern);
+if (args.includes("--music")) args.splice(args.indexOf("--music"), 1);
 const [abc, voiceArg = "both"] = args;
 if (!abc) {
   console.error("usage: bun poc/bin/song.ts <tune.abc> [male|female|both] [--bpm 104]");
@@ -56,15 +57,21 @@ for (const v of voices) {
 }
 console.log(run("bun", ["poc\\bin\\make-show.ts", slug, slug, ...tele]).trim());
 
-// a chiptune backing under the voices (bass, chords, drums from the same melody file)
+// a backing under the voices: a Strudel pattern, or the built-in chiptune from the melody file
 if (music) {
+  const t0 = (JSON.parse(readFileSync(melody, "utf8")) as { t0?: number }).t0 ?? 0.3;
   const backing = `poc/out/${slug}-backing.wav`;
-  console.log(run("bun", ["poc\\bin\\backing.ts", melody, backing, "--chords", chords, "--drums", drums]).trim());
+  if (strudelPattern) {
+    console.log(run("bun", ["poc\\bin\\strudel.ts", strudelPattern, backing, "--bpm", String(bpmOf)]).trim());
+  } else {
+    console.log(run("bun", ["poc\\bin\\backing.ts", melody, backing, "--chords", chords, "--drums", drums]).trim());
+  }
   const mixed = join(showDir, "mix-music.wav");
-  run("ffmpeg", ["-y", "-loglevel", "error", "-i", join(showDir, "mix.wav"), "-i", backing, "-filter_complex", "[1:a]volume=0.30[m];[0:a][m]amix=inputs=2:normalize=0:duration=longest[out]", "-map", "[out]", "-ar", "48000", "-ac", "1", mixed]);
+  // the pattern's cycle 0 is the melody's beat 0, which the voice starts singing at its t0
+  run("ffmpeg", ["-y", "-loglevel", "error", "-i", join(showDir, "mix.wav"), "-i", backing, "-filter_complex", `[1:a]adelay=${Math.round(t0 * 1000)}:all=1,volume=0.35[m];[0:a][m]amix=inputs=2:normalize=0:duration=longest[out]`, "-map", "[out]", "-ar", "48000", "-ac", "1", mixed]);
   // the show plays the mix with the music
   cpSync(mixed, join(showDir, "mix.wav"));
-  console.log(`backing under the voices: ${chords}`);
+  console.log(`backing under the voices: ${strudelPattern ?? chords}`);
 }
 
 // the page caches public/ at start: write the show, then the capture reads it from disk

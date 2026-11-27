@@ -85,21 +85,38 @@ Zwei Dinge, die man wissen muss:
 
 ## Hintergrundmusik
 
-`backing.ts` legt aus derselben Melodie-Datei eine Begleitung im Tracker-Stil: Dreieck-Bass,
-Quadrat-Akkorde, Arpeggio, Rauschen für die Drums – 8-Bit-Klang, per Kommandozeile steuerbar.
+Zwei Wege, beide per Kommandozeile:
+
+**Strudel** (das ist strudel.cc, dieselbe Engine): eine `.strudel`-Datei ist ganz normaler
+Strudel-Code — Samples, Synths, Filter, Effekte — und wird offline gerendert, nicht in Echtzeit.
+
+```powershell
+bun poc\bin\song.ts poc\songs\alle-meine-entchen.abc both --strudel poc\songs\alle-meine-entchen.strudel
+bun poc\bin\strudel.ts poc\songs\tune.strudel poc\out\backing.wav --bpm 104
+```
+
+`poc\songs\alle-meine-entchen.strudel` ist die Vorlage: ein Zyklus = ein Takt, `<c2 c2 f2 c2 g2>`
+wandert mit den fünf Takten des Liedes mit, Drums, Bass, Akkorde, Arpeggio mit Echo. Den Code kann
+man in strudel.cc einfügen, dort weiterdrehen und zurückkopieren. Gerendert wird mit
+`renderPatternAudio` (OfflineAudioContext): 12 Sekunden Musik in unter einer Sekunde, deterministisch.
+
+**Chiptune**, ohne Abhängigkeit: `backing.ts` legt aus derselben Melodie-Datei Dreieck-Bass,
+Quadrat-Akkorde, Arpeggio und Rausch-Drums.
 
 ```powershell
 bun poc\bin\song.ts poc\songs\alle-meine-entchen.abc both --music --chords "C F C F C" --drums basic
-bun poc\bin\backing.ts poc\songs\tune.json poc\out\backing.wav --chords "Am F C G" --drums busy
 ```
 
 Akkorde: einer pro Takt (4 Beats), dann wieder von vorn; `C`, `Am`, `G7`, `F#m`, `C/E` werden
-gelesen. Drums: `none`, `basic` oder `busy`. Die Mischung legt die Begleitung mit 0,30 unter die
-Stimme (in `song.ts` eine Zeile, wenn es lauter oder leiser sein soll).
+gelesen. Drums: `none`, `basic` oder `busy`. Beide Wege legen die Begleitung mit 0,35 unter die
+Stimme (eine Zeile in `song.ts`).
 
-Wer echte Schlagzeug-Gesten statt Rauschen will: `poc\bin\chimera.bat render beatbox` nimmt ein
+Wer echte Schlagzeug-Gesten statt Samples will: `poc\bin\chimera.bat render beatbox` nimmt ein
 Pattern (`"boots and cats"`, `"b t k s"`) und rendert es mit derselben Körperphysik wie die Stimme –
 das lässt sich genauso unter den Song mischen.
+
+Hinweis zur Lizenz: `@strudel/*` ist **AGPL-3.0**. Für dieses lokale POC unkritisch, aber die
+Harness-Seite gehört nicht in den App-Build — sonst greift die Lizenz auf die App.
 
 ## Videos
 

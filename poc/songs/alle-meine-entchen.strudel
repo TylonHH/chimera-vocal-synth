@@ -1,0 +1,16 @@
+// Begleitung für "Alle meine Entchen" (104 bpm, ein Zyklus = ein Takt = 4 Beats).
+// 5 Zyklen = die 5 Takte des Liedes, also wandert <...> genau mit den Akkorden mit.
+stack(
+  // Schlagzeug: Kick auf 1 und 3, Snare auf 2 und 4, Hi-Hats als Achtel
+  s("bd*2, ~ sd ~ sd, hh*8").gain(0.75),
+
+  // Bass: Grundton pro Takt, Sägezahn durch ein tiefes Filter
+  note("<c2 c2 f2 c2 g2>").s("sawtooth").lpf(420).lpq(6).gain(0.65),
+
+  // Akkorde: weiches Dreieck, ein wenig Raum
+  note("<[c4,eb4,g4] [c4,eb4,g4] [f4,a4,c5] [c4,eb4,g4] [g4,b4,d5]>")
+    .s("triangle").room(0.35).gain(0.35),
+
+  // Arpeggio obendrauf, mit Echo
+  note("c5 eb5 g5 eb5").s("square").lpf(2400).delay(0.22).delaytime(0.288).gain(0.16),
+)
