@@ -408,17 +408,16 @@
         "ipa": "œ",
         "stress": 1
       },
-      "coda": [
-        {
-          "ipa": "pf"
-        }
-      ],
+      "coda": [],
       "wordEnd": false,
       "phraseEnd": false
     },
     {
       "text": "chen",
       "onset": [
+        {
+          "ipa": "pf"
+        },
         {
           "ipa": "ç"
         }
@@ -520,9 +519,6 @@
       "coda": [
         {
           "ipa": "n"
-        },
-        {
-          "ipa": "ts"
         }
       ],
       "wordEnd": false,
@@ -531,6 +527,9 @@
     {
       "text": "chen",
       "onset": [
+        {
+          "ipa": "ts"
+        },
         {
           "ipa": "ç"
         }

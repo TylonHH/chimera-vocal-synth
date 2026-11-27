@@ -20,6 +20,10 @@ const flag = (name: string) => {
   return v;
 };
 const bpm = flag("bpm");
+const chords = flag("chords", "C F C G");
+const drums = flag("drums", "basic");
+const music = args.includes("--music") || args.includes("--music=1");
+if (music) args.splice(args.indexOf("--music"), 1);
 const [abc, voiceArg = "both"] = args;
 if (!abc) {
   console.error("usage: bun poc/bin/song.ts <tune.abc> [male|female|both] [--bpm 104]");
@@ -51,6 +55,17 @@ for (const v of voices) {
   tele.push(`${v === "male" ? "Maennerstimme" : "Frauenstimme"}:${melody}:${wav}:${t}`);
 }
 console.log(run("bun", ["poc\\bin\\make-show.ts", slug, slug, ...tele]).trim());
+
+// a chiptune backing under the voices (bass, chords, drums from the same melody file)
+if (music) {
+  const backing = `poc/out/${slug}-backing.wav`;
+  console.log(run("bun", ["poc\\bin\\backing.ts", melody, backing, "--chords", chords, "--drums", drums]).trim());
+  const mixed = join(showDir, "mix-music.wav");
+  run("ffmpeg", ["-y", "-loglevel", "error", "-i", join(showDir, "mix.wav"), "-i", backing, "-filter_complex", "[1:a]volume=0.30[m];[0:a][m]amix=inputs=2:normalize=0:duration=longest[out]", "-map", "[out]", "-ar", "48000", "-ac", "1", mixed]);
+  // the show plays the mix with the music
+  cpSync(mixed, join(showDir, "mix.wav"));
+  console.log(`backing under the voices: ${chords}`);
+}
 
 // the page caches public/ at start: write the show, then the capture reads it from disk
 const out = `poc/out/${slug}-9x16.mp4`;

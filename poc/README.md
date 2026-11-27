@@ -83,6 +83,24 @@ Zwei Dinge, die man wissen muss:
 - Ein neues Show-Verzeichnis sieht der Dev-Server erst nach einem Neustart (Vite liest `public/`
   beim Start). `record-show.ts` startet sich dafür selbst einen Server auf 5390.
 
+## Hintergrundmusik
+
+`backing.ts` legt aus derselben Melodie-Datei eine Begleitung im Tracker-Stil: Dreieck-Bass,
+Quadrat-Akkorde, Arpeggio, Rauschen für die Drums – 8-Bit-Klang, per Kommandozeile steuerbar.
+
+```powershell
+bun poc\bin\song.ts poc\songs\alle-meine-entchen.abc both --music --chords "C F C F C" --drums basic
+bun poc\bin\backing.ts poc\songs\tune.json poc\out\backing.wav --chords "Am F C G" --drums busy
+```
+
+Akkorde: einer pro Takt (4 Beats), dann wieder von vorn; `C`, `Am`, `G7`, `F#m`, `C/E` werden
+gelesen. Drums: `none`, `basic` oder `busy`. Die Mischung legt die Begleitung mit 0,30 unter die
+Stimme (in `song.ts` eine Zeile, wenn es lauter oder leiser sein soll).
+
+Wer echte Schlagzeug-Gesten statt Rauschen will: `poc\bin\chimera.bat render beatbox` nimmt ein
+Pattern (`"boots and cats"`, `"b t k s"`) und rendert es mit derselben Körperphysik wie die Stimme –
+das lässt sich genauso unter den Song mischen.
+
 ## Videos
 
 Zwei Wege, beide 9:16:

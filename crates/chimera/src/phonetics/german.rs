@@ -354,11 +354,44 @@ fn read_word(typed: &str) -> Vec<Syllable> {
     let w: Vec<char> = typed.to_lowercase().chars().collect();
     let shown: Vec<char> = typed.chars().collect();
     let toks = tokenize(&w);
-    let syls = syllabify(&toks);
-    if syls.is_empty() {
+    let set = syllabify(&toks);
+    if set.is_empty() {
         return Vec::new();
     }
-    let stressed = stressed_syllable(&w, &syls, &toks);
+    let stressed = stressed_syllable(&w, &set, &toks);
+    // the letters each syllable is written with, decided before a sound moves: a doubled consonant
+    // is one sound but two letters ("Was-ser", "schwim-men")
+    let texts: Vec<String> = set
+        .iter()
+        .enumerate()
+        .map(|(k, s)| {
+            let mut a = s.onset.first().map(|&i| toks[i].letters.start).unwrap_or(toks[s.nucleus].letters.start);
+            let mut b = s.coda.last().map(|&i| toks[i].letters.end).unwrap_or(toks[s.nucleus].letters.end);
+            if s.onset.first().is_some_and(|&i| toks[i].doubled) {
+                a += 1;
+            } else if s.onset.is_empty() && k > 0 && set[k - 1].coda.last().is_some_and(|&i| toks[i].doubled) {
+                a = toks[*set[k - 1].coda.last().unwrap()].letters.start + 1;
+            }
+            if s.coda.last().is_some_and(|&i| toks[i].doubled) {
+                b -= 1;
+            }
+            shown.get(a..b).map(|l| l.iter().collect()).unwrap_or_default()
+        })
+        .collect();
+    // inside a word, a coda affricate moves into the next syllable's onset: "Köpf-chen" is
+    // [kœ] [pf.çən], as German says it (Pflaume begins a syllable with [pf]). On a short note the
+    // affricate is otherwise a few milliseconds at the syllable's end, under the consonant after it
+    let had_coda: Vec<bool> = set.iter().map(|s| !s.coda.is_empty()).collect();
+    let mut syls = set;
+    for k in 1..syls.len() {
+        let last = syls[k - 1].coda.last().copied();
+        if let Some(i) = last {
+            if matches!(toks[i].ph, Ph::Fixed("pf" | "ts" | "tʃ")) && !syls[k].onset.is_empty() {
+                syls[k - 1].coda.pop();
+                syls[k].onset.insert(0, i);
+            }
+        }
+    }
     let mut out: Vec<Syllable> = Vec::with_capacity(syls.len());
     for (k, s) in syls.iter().enumerate() {
         let nuc = &toks[s.nucleus];
@@ -368,13 +401,19 @@ fn read_word(typed: &str) -> Vec<Syllable> {
             && matches!(nuc.ph, Ph::Vowel('e'))
             && s.coda.len() == 1
             && toks[s.coda[0]].ph == Ph::R;
+        // an open syllable's vowel is long and tense (Va-ter, Ta-ge, mir, da): no coda, or only an r
+        // that a singer drops. A syllable whose affricate moved on was closed when its vowel was
+        // sung ("Köpf"), so it stays short.
+        let open = if s.coda.is_empty() {
+            !had_coda[k]
+        } else {
+            s.coda.iter().all(|&i| toks[i].ph == Ph::R)
+        };
         let (base, long) = match nuc.ph {
             Ph::Fixed(p) => (p, nuc.long),
             Ph::Vowel(_) if final_er => ("ɐ", false),
             Ph::Vowel(c) if is_schwa(c, k, &syls, &toks, stressed, &w) => ("ə", false),
-            // an open syllable's vowel is long and tense (Va-ter, Ta-ge, mir, da); a coda r that a
-            // singer drops leaves the vowel long too
-            Ph::Vowel(c) if nuc.long || s.coda.iter().all(|&i| toks[i].ph == Ph::R) => (long_vowel_sound(c), true),
+            Ph::Vowel(c) if nuc.long || open => (long_vowel_sound(c), true),
             Ph::Vowel(c) => (vowel_sound(c), false),
             _ => ("ə", false),
         };
@@ -437,23 +476,7 @@ fn read_word(typed: &str) -> Vec<Syllable> {
         if r_dropped && base != "ɐ" {
             syl.nucleus.length = Some(LONG);
         }
-        // an open syllable's vowel is long (Va-ter, Ta-ge, Stra-ße, da, wo); a diphthong keeps its own
-        if matches!(nuc.ph, Ph::Vowel(_)) && base != "ə" && base != "ɐ" && s.coda.is_empty() && !long {
-            syl.nucleus.length = Some(LONG);
-        }
-        // the letters this syllable is written with: a doubled consonant is one sound but two
-        // letters, so it closes the syllable before and opens the next ("Was-ser", "schwim-men")
-        let mut a = s.onset.first().map(|&i| toks[i].letters.start).unwrap_or(nuc.letters.start);
-        let mut b = s.coda.last().map(|&i| toks[i].letters.end).unwrap_or(nuc.letters.end);
-        if s.onset.first().is_some_and(|&i| toks[i].doubled) {
-            a += 1;
-        } else if s.onset.is_empty() && k > 0 && syls[k - 1].coda.last().is_some_and(|&i| toks[i].doubled) {
-            a = toks[syls[k - 1].coda[syls[k - 1].coda.len() - 1]].letters.start + 1;
-        }
-        if s.coda.last().is_some_and(|&i| toks[i].doubled) {
-            b -= 1;
-        }
-        syl.text = shown.get(a..b).map(|l| l.iter().collect()).unwrap_or_else(|| shown[nuc.letters.clone()].iter().collect());
+        syl.text = texts.get(k).filter(|t| !t.is_empty()).cloned().unwrap_or_else(|| shown[nuc.letters.clone()].iter().collect());
         out.push(syl);
     }
     out

@@ -43,7 +43,7 @@ fn ch_is_front_back_or_diminutive() {
     // -chen is always [ç], whatever the vowel before it
     assert_eq!(w("Entchen"), "ʔˈɛnt.çən");
     assert_eq!(w("Mädchen"), "mˈɛt.çən");
-    assert_eq!(w("Schwänzchen"), "ʃvˈɛnts.çən");
+    assert_eq!(w("Schwänzchen"), "ʃvˈɛn.tsçən");
 }
 
 #[test]
@@ -69,7 +69,7 @@ fn a_coda_devoices_and_drops_its_r() {
 #[test]
 fn syllables_split_before_a_single_consonant_and_at_a_doubled_one() {
     assert_eq!(w("schwimmen"), "ʃvˈɪm.ən");
-    assert_eq!(w("Köpfchen"), "kˈœpf.çən");
+    assert_eq!(w("Köpfchen"), "kˈœ.pfçən");
     assert_eq!(w("Atem"), "ʔˈaː.təm");
     assert_eq!(w("Mensch"), "mˈɛnʃ");
 }
