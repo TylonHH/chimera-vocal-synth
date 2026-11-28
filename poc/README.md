@@ -96,9 +96,19 @@ bun poc\bin\strudel.ts poc\songs\tune.strudel poc\out\backing.wav --bpm 104
 ```
 
 `poc\songs\alle-meine-entchen.strudel` ist die Vorlage: ein Zyklus = ein Takt, `<c2 c2 f2 c2 g2>`
-wandert mit den fünf Takten des Liedes mit, Drums, Bass, Akkorde, Arpeggio mit Echo. Den Code kann
-man in strudel.cc einfügen, dort weiterdrehen und zurückkopieren. Gerendert wird mit
+wandert mit den fünf Takten des Liedes mit, Drums, Bass, Akkorde, Arpeggio. Den Code kann man in
+strudel.cc einfügen, dort weiterdrehen und zurückkopieren. Gerendert wird mit
 `renderPatternAudio` (OfflineAudioContext): 12 Sekunden Musik in unter einer Sekunde, deterministisch.
+
+Zwei Eigenheiten, die man kennen muss:
+
+- **Ein Render pro Seite.** `renderPatternAudio` tauscht den AudioContext aus; ein zweiter Render
+  auf derselben Seite scheitert. `strudel.ts` öffnet deshalb für jeden Lauf eine frische Seite.
+- **Delay und Hall fehlen im Offline-Render.** Strudel 1.3 baut die Effekt-Sends für den Live-Context
+  und kann sie nach dem Tausch nicht verbinden (`InvalidAccessError`); mit `.delay()`/`.room()` wird
+  der Render sogar still. Filter, Samples, Synths und Verzerrer funktionieren. `strudel.ts` legt
+  deshalb Echo und einen Falt-Hall (`afir` mit synthetischem Impuls) in ffmpeg darüber — abschaltbar
+  mit `--fx off`.
 
 **Chiptune**, ohne Abhängigkeit: `backing.ts` legt aus derselben Melodie-Datei Dreieck-Bass,
 Quadrat-Akkorde, Arpeggio und Rausch-Drums.

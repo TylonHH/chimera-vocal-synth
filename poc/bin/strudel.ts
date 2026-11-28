@@ -8,7 +8,14 @@
  * `note("<c2 e2>").s("sawtooth")`, `.lpf() .room() .delay()`. One cycle is `--beats` beats.
  */
 import { chromium } from "playwright-core";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+
+/** a command, its output, and a clear error when it fails */
+function run(cmd: string, argv: string[]) {
+  const r = Bun.spawnSync([cmd, ...argv], { stdout: "pipe", stderr: "pipe" });
+  if (r.exitCode !== 0) throw new Error(`${cmd} ${argv.join(" ")}\n${r.stderr.toString()}`);
+  return r.stdout.toString();
+}
 
 const args = process.argv.slice(2);
 const flag = (name: string, def?: string) => {
@@ -41,6 +48,7 @@ if (!cycles) {
 mkdirSync("poc/out", { recursive: true });
 
 /** a dev server that serves the harness (the app's own one may predate the file) */
+let child: ReturnType<typeof Bun.spawn> | null = null;
 async function server(): Promise<{ base: string; own: boolean }> {
   for (const port of [5317, 5390]) {
     try {
@@ -51,7 +59,7 @@ async function server(): Promise<{ base: string; own: boolean }> {
     }
   }
   const port = 5391;
-  Bun.spawn(["bun", "x", "vite", "--port", String(port), "--host", "127.0.0.1"], { stdout: "ignore", stderr: "ignore" });
+  child = Bun.spawn(["bun", "x", "vite", "--port", String(port), "--host", "127.0.0.1"], { stdout: "ignore", stderr: "ignore" });
   const base = `http://127.0.0.1:${port}`;
   for (let i = 0; i < 40; i++) {
     try {
@@ -83,7 +91,23 @@ const r = (await page.evaluate(
   [code, { cps, cycles }],
 )) as { wav: string };
 await browser.close();
-if (own) Bun.spawnSync(["taskkill", "/PID", String(0)]); // the vite child dies with this process
-writeFileSync(out, Buffer.from(r.wav, "base64"));
+if (own && child) child.kill();
+const raw = out.replace(/\.wav$/i, "-dry.wav");
+writeFileSync(raw, Buffer.from(r.wav, "base64"));
+
+// Strudel 1.3's offline render drops its delay and reverb sends (they belong to the live context it
+// swaps away), so the space goes on here: a convolution reverb from a synthetic impulse, and an echo
+if (flag("fx", "on") !== "off") {
+  const ir = "poc/out/ir.wav";
+  if (!existsSync(ir)) {
+    run("ffmpeg", ["-y", "-loglevel", "error", "-f", "lavfi", "-i", "anoisesrc=d=1.6:c=pink:a=0.6", "-af", "afade=t=out:st=0:d=1.6:curve=exp,lowpass=f=3800,volume=2", "-ar", "48000", "-ac", "2", ir]);
+  }
+  run("ffmpeg", [
+    "-y", "-loglevel", "error", "-i", raw, "-i", ir,
+    "-filter_complex",
+    "[0:a]aecho=0.85:0.7:250|500:0.28|0.14[d];[d][1:a]afir=dry=9:wet=4,alimiter=limit=0.8[out]",
+    "-map", "[out]", "-ar", "48000", "-ac", "2", out,
+  ]);
+}
 console.log(`${out}: ${cycles} cycles (${(cycles / cps).toFixed(2)} s), ${bpm} bpm, ${beats} beats per cycle, rendered in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 if (logs.length) console.warn("page errors:", logs.slice(0, 3));

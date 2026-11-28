@@ -11,6 +11,6 @@ stack(
   note("<[c4,eb4,g4] [c4,eb4,g4] [f4,a4,c5] [c4,eb4,g4] [g4,b4,d5]>")
     .s("triangle").room(0.35).gain(0.35),
 
-  // Arpeggio obendrauf, mit Echo
-  note("c5 eb5 g5 eb5").s("square").lpf(2400).delay(0.22).delaytime(0.288).gain(0.16),
+  // Arpeggio obendrauf (Echo und Hall legt strudel.ts hinterher dazu)
+  note("c5 eb5 g5 eb5").s("square").lpf(2400).gain(0.16),
 )
